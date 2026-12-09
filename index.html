@@ -55,6 +55,7 @@ canvas#g{display:block;width:100%;height:100%;image-rendering:pixelated;image-re
 .lb li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb li em{font-style:normal;opacity:.6;width:2em}
 .lb li b{white-space:nowrap}
+.lb li u{text-decoration:none;opacity:.55;font-size:12px;white-space:nowrap;min-width:3.4em;text-align:right}
 .lb li.top{color:var(--gold);background:rgba(230,184,74,.08)}
 .lb li.top em{color:var(--gold);opacity:1}
 .lb li .tag{font-family:"Press Start 2P",monospace;font-size:7px;color:var(--k);background:var(--gold);padding:3px 4px;align-self:center;white-space:nowrap}
@@ -324,7 +325,7 @@ function lb(f,n){
   if(!rows.length)return `<ol class="lb"><li class="empty">${db?'Пока никто не играл. Будь первым.':'Рейтинг пока недоступен, попробуй обновить страницу.'}</li></ol>`;
   const sc=f==='score';
   const cs=sc?chatSet(sorted(f)):[];const lastCs=cs[cs.length-1];
-  return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&cs.includes(s.id)?'top':''} ${sc&&s.id===lastCs&&rows.length>i+1?'cut':''} ${sc&&inChat(s)?'in':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&inChat(s)?'<i class="tag in">уже в столе</i>':(sc&&cs.includes(s.id)?'<i class="tag">в чат</i>':'')}<b>${s.best[f]}</b></li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола. Кто уже в столе, играет вне конкурса.</li>':''}</ol>`;
+  return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&cs.includes(s.id)?'top':''} ${sc&&s.id===lastCs&&rows.length>i+1?'cut':''} ${sc&&inChat(s)?'in':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&inChat(s)?'<i class="tag in">уже в столе</i>':(sc&&cs.includes(s.id)?'<i class="tag">в чат</i>':'')}<b>${s.best[f]}</b>${sc?'':`<u>Σ ${s.best.score||0}</u>`}</li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола. Кто уже в столе, играет вне конкурса.</li>':''}</ol>`;
 }
 function place(){const a=sorted('score');const i=a.findIndex(s=>s.id===uid);return i<0?null:[i+1,a.length]}
 function save(){
@@ -345,22 +346,23 @@ function finish(won){
   panel(won?P.win(bonus):P.over());save();
 }
 pull();setInterval(pull,12000);
-function refreshLb(){document.querySelectorAll('[data-lb]').forEach(el=>{el.outerHTML=`<div data-lb="${el.dataset.lb}">${lb(el.dataset.lb,el.dataset.lb==='score'?10:3)}</div>`})}
+function refreshLb(){document.querySelectorAll('[data-lb]').forEach(el=>{const n=+el.dataset.n||(el.dataset.lb==='score'?10:3);el.outerHTML=`<div data-lb="${el.dataset.lb}" data-n="${n}">${lb(el.dataset.lb,n)}</div>`})}
 
 /* ---------- panels ---------- */
-const lbBox=(f,title)=>`<p class="px lt">${title}</p><div data-lb="${f}">${lb(f,f==='score'?10:3)}</div>`;
+const lbBox=(f,title,n)=>{n=n||(f==='score'?10:3);return `<p class="px lt">${title}</p><div data-lb="${f}" data-n="${n}">${lb(f,n)}</div>`};
 const P={
-  intro:()=>`<h2>Рейтинг</h2>${lbBox('score','Лучшие игроки · топ-5 попадает в чат')}<label for="nm">Твоё имя или ник</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Как записать в рейтинг" value="${esc(name)}"><button data-act="brief1">Играть</button>`,
+  intro:()=>`<h2>Рейтинг</h2>${lbBox('score','Лучшие игроки · топ-5 попадает в чат')}<label for="nm">Твоё имя или ник</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Как записать в рейтинг" value="${esc(name)}"><button data-act="brief1">Играть</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
   brief1:()=>`<h2>Раунд 1 · Найди пару</h2><p>На столе 25 карт рубашкой вверх. Найди ${R1_NEED} пар блюд русского стола за ${R1_TIME} секунд. Среди карт 4 пары не нашего: открыл такую пару — минус 5 секунд. Кроссовок — минус 3. Пара: +100, промах: −10. Не успел — всё равно идёшь дальше с набранными очками.</p><p class="px lt">Справка</p>${legend()}<button data-act="go1">Начать</button>`,
-  r1over:()=>`<h2>Время вышло · +${pts.r1}</h2><p>Найдено пар: ${R1_NEED-goodLeft} из ${R1_NEED}, промахов: ${miss}. Очки засчитаны, жизни целы. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button>`,
-  r1done:()=>`<h2>Все пары найдены · +${pts.r1}</h2><p>Промахов: ${miss}. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button>`,
+  r1over:()=>`<h2>Время вышло · +${pts.r1}</h2><p>Найдено пар: ${R1_NEED-goodLeft} из ${R1_NEED}, промахов: ${miss}. Очки засчитаны, жизни целы. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
+  r1done:()=>`<h2>Все пары найдены · +${pts.r1}</h2><p>Промахов: ${miss}. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
   brief2:()=>`<h2>Раунд 2 · Держи коллегу</h2><p>Коллега в олимпийке перебрал и залез на стол. Его шатает: нажимай с той стороны, куда он заваливается, чтобы выровнять. Продержись ${R2_TIME} секунд. Упадёт раньше — минус жизнь.</p><button data-act="go2">Держать</button>`,
   r2fail:()=>`<h2>Он упал · −1 жизнь</h2><p>Слишком рано. Осталось жизней: ${lives}.</p><button data-act="go2">Ещё раз</button>`,
-  r3brief:()=>`<h2>Раунд 2 · +${pts.r2}</h2><p>Продержался, но он всё равно упал. Стол сломан, блюда в воздухе. Всего очков: ${total()}.</p>${lbBox('r2','Как прошли раунд другие')}<h2>Раунд 3 · Спасай закуски</h2><p>Води тарелкой пальцем и лови блюда. Нужно ${R3_NEED} за ${R3_TIME} секунд. Поймал кроссовок или осколок — минус жизнь.</p><button data-act="go3">Ловить</button><button class="ghost" data-act="go2">Переиграть 2-й</button>`,
+  r3brief:()=>`<h2>Раунд 2 · +${pts.r2}</h2><p>Продержался, но он всё равно упал. Стол сломан, блюда в воздухе. Всего очков: ${total()}.</p>${lbBox('r2','Как прошли раунд другие')}<h2>Раунд 3 · Спасай закуски</h2><p>Води тарелкой пальцем и лови блюда. Нужно ${R3_NEED} за ${R3_TIME} секунд. Поймал кроссовок или осколок — минус жизнь.</p><button data-act="go3">Ловить</button><button class="ghost" data-act="go2">Переиграть 2-й</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
   r3fail:()=>`<h2>Закуски на полу · −1 жизнь</h2><p>Не успел. Осталось жизней: ${lives}.</p><button data-act="go3">Ещё раз</button>`,
-  win:b=>`<h2>Стол спасён · ${total()} очков</h2><p>Раунд 3: +${pts.r3-b}, за оставшиеся жизни: +${b}. ${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button>`,
-  over:()=>`<h2>Жизни кончились · ${total()} очков</h2><p>${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button>`,
-  thanks:()=>`<h2>Спасибо за игру</h2><p>Можно сыграть заново и набрать больше очков: в рейтинге остаётся лучший результат.</p><p class="px lt">Русский стол 2026 №5</p><p>25 декабря, 20:00.<br>Офис на Цветном.</p><button data-act="teaser">Не нажимай</button>`
+  win:b=>`<h2>Стол спасён · ${total()} очков</h2><p>Раунд 3: +${pts.r3-b}, за оставшиеся жизни: +${b}. ${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
+  over:()=>`<h2>Жизни кончились · ${total()} очков</h2><p>${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
+  rating:()=>`<h2>Весь рейтинг</h2>${lbBox('score','Общий · сумма трёх раундов',10)}${lbBox('r1','Раунд 1 · очки раунда и сумма',10)}${lbBox('r2','Раунд 2 · очки раунда и сумма',10)}${lbBox('r3','Раунд 3 · очки раунда и сумма',10)}<button data-act="back">Назад</button>`,
+  thanks:()=>`<h2>Спасибо за игру</h2><p>Можно сыграть заново и набрать больше очков: в рейтинге остаётся лучший результат.</p><p class="px lt">Русский стол 2026 №5</p><p>25 декабря, 20:00.<br>Офис на Цветном.</p><button data-act="teaser">Не нажимай</button><button class="ghost" data-act="rating">Весь рейтинг</button>`
 };
 function replayText(){
   const a=sorted('score');const i=a.findIndex(s=>s.id===uid);
@@ -374,7 +376,8 @@ function replayText(){
 }
 function placeText(){const p=place();if(!p)return db?'':'Результат не попал в рейтинг: нет связи с сервером.';const a=sorted('score');const me=a.find(s=>s.id===uid);const cs=chatSet(a);return `Твоё место: ${p[0]} из ${p[1]}.`+(inChat(me)?' Ты уже в столе, играешь вне конкурса.':(cs.includes(uid)?' Ты в пятёрке — ждём в чате.':' До пятёрки можно дотянуться: лучший результат сохраняется.'))}
 const HINT={r1:'Переворачивай по две карты и ищи пары.',r2:'Нажимай с той стороны, куда он падает. На компьютере — стрелки.',r3:'Веди пальцем по экрану, чтобы двигать тарелку. На компьютере — мышью или стрелками.'};
-function panel(html){$('pan').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0}
+let prevHtml='';
+function panel(html,keep){if(!keep)prevHtml=html;$('pan').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0}
 function hide(){$('ov').hidden=true}
 function startR1(){
   stage='r1';tl=R1_TIME;items=[];table=[];pts.r1=0;miss=0;goodLeft=R1_NEED;up=[];lock=0;cracked=false;flying=[];
@@ -390,6 +393,8 @@ $('pan').addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='brief1'){const v=($('nm')?.value||'').trim();if(!v){toast('Напиши имя',1.5);$('nm')?.focus();return}name=v;try{localStorage.setItem('rs_name',name)}catch(x){}reset();stage='brief1';panel(P.brief1())}
   if(act==='again'){reset();stage='intro';panel(P.intro())}
+  if(act==='rating'){panel(P.rating(),true)}
+  if(act==='back'){panel(prevHtml,true);refreshLb()}
   if(act==='thanks'){stage='thanks';panel(P.thanks())}
   if(act==='teaser'){stage='teaser';hide();$('bk').innerHTML='<i>'+esc(replayText())+'</i>нажми · засчитывается лучший результат';$('black').hidden=false}
   if(act==='go1')startR1();
