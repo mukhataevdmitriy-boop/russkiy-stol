@@ -361,7 +361,7 @@ const P={
   r3fail:()=>`<h2>Закуски на полу · −1 жизнь</h2><p>Не успел. Осталось жизней: ${lives}.</p><button data-act="go3">Ещё раз</button>`,
   win:b=>`<h2>Стол спасён · ${total()} очков</h2><p>Раунд 3: +${pts.r3-b}, за оставшиеся жизни: +${b}. ${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
   over:()=>`<h2>Жизни кончились · ${total()} очков</h2><p>${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button><button class="ghost" data-act="rating">Весь рейтинг</button>`,
-  rating:()=>`<h2>Весь рейтинг</h2>${lbBox('score','Общий · сумма трёх раундов',10)}${lbBox('r1','Раунд 1 · очки раунда и сумма',10)}${lbBox('r2','Раунд 2 · очки раунда и сумма',10)}${lbBox('r3','Раунд 3 · очки раунда и сумма',10)}<button data-act="back">Назад</button>`,
+  rating:()=>`<h2>Весь рейтинг · ${scores.length} игроков</h2>${lbBox('score','Общий · сумма трёх раундов',999)}${lbBox('r1','Раунд 1 · очки раунда и сумма',999)}${lbBox('r2','Раунд 2 · очки раунда и сумма',999)}${lbBox('r3','Раунд 3 · очки раунда и сумма',999)}<button data-act="back">Назад</button>`,
   thanks:()=>`<h2>Спасибо за игру</h2><p>Можно сыграть заново и набрать больше очков: в рейтинге остаётся лучший результат.</p><p class="px lt">Русский стол 2026 №5</p><p>25 декабря, 20:00.<br>Офис на Цветном.</p><button data-act="teaser">Не нажимай</button><button class="ghost" data-act="rating">Весь рейтинг</button>`
 };
 function replayText(){
