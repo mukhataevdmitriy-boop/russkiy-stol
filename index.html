@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Русский стол 2026</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: Russian New Year arcade party, ironic
+   IDEA an 8-bit arcade cabinet with a high-score table, dressed for Новый год
+   PICTURE the game canvas: newspaper table, garland, snow, fir tree, disco ball, big pixel zakuski
+   COLOUR deep fir-green night, cream ink, gold accent, red for alarm and lights
+   TYPE Press Start 2P + system sans
+   LAYOUT one column up to 440px: title, garland, HUD, canvas with overlay, footer; same on phone */
+:root{color-scheme:dark;--bg:#0e2b22;--bg2:#071a14;--ink:#f4ead8;--gold:#e6b84a;--red:#d6333d;--paper:#d9ccae;--k:#1a1014}
+.garland{height:14px;margin:8px 0 10px;background:
+ radial-gradient(circle at 10% 60%,#e6b84a 0 3px,transparent 4px),radial-gradient(circle at 30% 60%,#d6333d 0 3px,transparent 4px),radial-gradient(circle at 50% 60%,#5ec36a 0 3px,transparent 4px),radial-gradient(circle at 70% 60%,#a9cdea 0 3px,transparent 4px),radial-gradient(circle at 90% 60%,#e6b84a 0 3px,transparent 4px),
+ linear-gradient(transparent 40%,#1a1014 40% 52%,transparent 52%);
+ background-size:120px 14px,120px 14px,120px 14px,120px 14px,120px 14px,100% 100%;background-repeat:repeat-x}
+h1 b{color:var(--red);font-weight:400}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:440px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 24px}
+.px{font-family:"Press Start 2P",monospace;line-height:1.4}
+h1{margin:0;font-size:clamp(20px,6vw,28px);color:var(--gold);text-shadow:3px 3px 0 #000;line-height:1.25;text-wrap:balance}
+.kicker{font-size:10px;color:var(--ink);margin-bottom:8px}
+.sub{margin:8px 0 14px;font-size:15px;opacity:.85}
+.hud{font-size:9px;margin-bottom:8px}
+.hud .top{display:flex;align-items:center;gap:10px;min-height:16px;margin-bottom:6px}
+.hud .r{white-space:nowrap}
+.lives{display:flex;gap:3px;flex:1}
+.lives i{width:9px;height:9px;background:var(--red);border:1px solid #000}
+.lives i.off{background:transparent;border-color:#5a2a30}
+.hud .s{white-space:nowrap;margin-left:auto}
+.bar{height:10px;background:#000;border:2px solid var(--ink)}
+.bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .1s linear}
+.bar i.low{background:var(--red)}
+.stage{position:relative;width:100%;aspect-ratio:3/4;border:4px solid var(--ink);box-shadow:6px 6px 0 #000;background:var(--bg2);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#g{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.msg{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:9px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;padding:0 8px}
+.ov{position:absolute;inset:0;display:flex;align-items:flex-end;padding:8px;background:linear-gradient(transparent 30%,rgba(26,16,20,.6));overflow:auto}
+.ov[hidden]{display:none}
+.pan{width:100%;background:rgba(26,16,20,.95);border:3px solid var(--gold);padding:14px;max-height:100%;overflow:auto}
+.pan h2{margin:0 0 10px;font-size:11px;color:var(--gold);line-height:1.5}
+.pan p{margin:0 0 12px;font-size:15px}
+.pan .big{font-size:20px}
+.pan .small{font-size:13px;opacity:.75}
+.leg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px;margin:0 0 12px;font-size:12px;line-height:1.2;text-align:center}
+.leg img{width:40px;height:40px;image-rendering:pixelated;display:block;margin:0 auto 3px}
+.pan .lt{font-size:9px;margin:0 0 6px;color:var(--gold)}
+.lb{list-style:none;margin:0 0 12px;padding:0;font-size:14px}
+.lb li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid rgba(244,234,216,.15)}
+.lb li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li em{font-style:normal;opacity:.6;width:2em}
+.lb li b{white-space:nowrap}
+.lb li.top{color:var(--gold);background:rgba(230,184,74,.08)}
+.lb li.top em{color:var(--gold);opacity:1}
+.lb li .tag{font-family:"Press Start 2P",monospace;font-size:7px;color:var(--k);background:var(--gold);padding:3px 4px;align-self:center;white-space:nowrap}
+.lb li.cut{border-bottom:2px solid var(--gold)}
+.lb .note{font-size:12px;opacity:.6;padding:4px 0 0}
+.lb li.me{background:rgba(230,184,74,.12);outline:2px solid var(--gold);outline-offset:-2px;padding-inline:4px}
+.lb li.empty{opacity:.6;border:0}
+.btn,button{display:inline-block;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1;background:var(--gold);color:var(--k);border:0;padding:14px 16px;box-shadow:3px 3px 0 #000;cursor:pointer;text-decoration:none;min-height:44px;margin:0 8px 8px 0}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button:disabled{opacity:.5}
+label{display:block;font-size:13px;margin-bottom:4px;opacity:.8}
+input{width:100%;font:16px system-ui,sans-serif;padding:10px;background:#000;color:var(--ink);border:2px solid var(--ink);margin-bottom:10px}
+.foot{margin-top:16px;font-size:8px;opacity:.7;text-align:center}
+.hint{font-size:13px;opacity:.7;margin-top:10px;text-align:center}
+.black{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
+.black[hidden]{display:none}
+.black p{margin:0;font-family:"Press Start 2P",monospace;font-size:clamp(12px,3.6vw,16px);line-height:2;color:var(--ink);opacity:0;animation:fin 2.4s ease-out .6s forwards}
+.black small{position:absolute;left:0;right:0;bottom:28px;font-family:"Press Start 2P",monospace;font-size:7px;color:var(--ink);opacity:0;animation:fin 1.5s ease-out 4s forwards}
+@keyframes fin{to{opacity:1}}
+@keyframes blink{50%{opacity:.2}}
+.black b{font-weight:400;color:var(--red);animation:blink 1.6s steps(1) 3.4s infinite}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.black p,.black small{animation-duration:.01s}.black b{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="px kicker">Пятница · 25 декабря</div>
+  <h1 class="px">Русский стол <b>2026 №5</b></h1>
+  <div class="garland"></div>
+  <p class="sub">Три раунда, три жизни, один рейтинг. Пятёрка лучших попадает в чат стола.</p>
+  <div class="hud px">
+    <div class="top"><span class="r" id="rnd">Раунд —</span><div class="lives" id="lv"></div><span class="s" id="sc"></span></div>
+    <div class="bar"><i id="tb"></i></div>
+  </div>
+  <div class="stage">
+    <canvas id="g" width="192" height="256"></canvas>
+    <div class="msg px" id="msg"></div>
+    <div class="ov" id="ov"><div class="pan" id="pan"></div></div>
+    <div class="black" id="black" hidden><p>16.12<br>будет<br>кое-что<b>…</b></p><small>нажми, чтобы сыграть ещё раз</small></div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="px foot">с наступающим · не пересылай ссылку</div>
+</div>
+<script>
+{
+const R1_TIME=60, R1_NEED=8, R2_TIME=12, R3_TIME=30, R3_NEED=10, LIVES=3, TOP=5;
+const CS=34,CX0=6,CY0=54,CPX=36,CPY=38;
+const W=192,H=256,D=32;
+const cv=document.getElementById('g'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL={k:'#1a1014',w:'#f4ead8',W:'#ffffff',r:'#c8323c',R:'#7a1a24',g:'#4a9a3e',G:'#245a2a',o:'#e8862b',O:'#a85a14',y:'#e6b84a',b:'#6b4220',B:'#3a2010',t:'#dcb77c',s:'#c2c8d0',S:'#6c747c',p:'#e8929a',P:'#a8424c',n:'#223f6e',l:'#a9cdea',a:'#8fb544'};
+const RAW={
+cuc:['................','...kk...........','..kggk..........','.kgGggk.........','.kggGggk........','..kggGggk.......','...kgggGgk......','....kGgggk......','.....kggGgk.....','......kgggGk....','.......kGgggk...','........kgggGk..','.........kgggk..','..........kgGk..','...........kk...','................'],
+bread:['................','....kkkkkkkk....','...kBBBBBBBBk...','..kBbbbbbbbbBk..','..kBbtbbbbtbBk..','..kBbbbbtbbbBk..','..kBbbbbbbbbBk..','..kBbtbbbbbbBk..','..kBbbbbtbbbBk..','..kBbbbbbbbtBk..','..kBbbtbbbbbBk..','..kBbbbbbbbbBk..','...kBBBBBBBBk...','....kkkkkkkk....','................','................'],
+kolb:['................','.....kkkkkk.....','...kkPPPPPPkk...','..kPPpPPPPpPPk..','.kPPPPPPpPPPPPk.','.kPpPPPPPPPPpPk.','kPPPPPpPPPPPPPPk','kPPPPPPPPpPPPPPk','kPpPPPPPPPPPpPPk','kPPPPpPPPPPPPPPk','.kPPPPPPPpPPPPk.','.kPpPPPPPPPPpPk.','..kPPPPpPPPPPk..','...kkPPPPPPkk...','.....kkkkkk.....','................'],
+shpr:['................','..kkkkkkkkkkkk..','.kssssssssssssk.','.ksyyyyyyyyyysk.','.ksySSSSSSSyysk.','.ksyySkSSSSSysk.','.ksyyyyyyyyyysk.','.ksyyySSSSSSSsk.','.ksyySSSSSkSysk.','.ksyyyyyyyyyysk.','.kssssssssssssk.','..kkkkkkkkkkkk..','................','................','................','................'],
+carrot:['................','................','................','......oooo......','....ooOooOoo....','...oOooooooOo...','..ooooOooOoooo..','..OoooooooooOo..','.kooOooOoooooOk.','.kwwwwwwwwwwwwk.','..kwwwwwwwwwwk..','...kkkkkkkkkk...','................','................','................','................'],
+her:['................','................','................','...kk...........','..kSSk........k.','.kSsSSkk.....kk.','kSWkSSSSkk..kSk.','kSSSSSSSSSkkSSk.','kSSsSSSSSSSSSSk.','.kSSSSSSSSkkSk..','..kSSSSSkk...k..','...kkkkk........','................','................','................','................'],
+vodka:['......kkkk......','......kssk......','......kssk......','......kllk......','......kllk......','.....kllllk.....','....kllllllk....','....klwwwwlk....','....klwrrwlk....','....klwrrwlk....','....klwwwwlk....','....kllllllk....','....kllllllk....','....kllllllk....','.....kkkkkk.....','................'],
+rum:['................','................','....kkkkkkkk....','...kllllllllk...','....klwwwwlk....','....klwwwwlk....','.....klwwlk.....','......kllk......','......kllk......','......kllk......','......kllk......','....kkllllkk....','...kllllllllk...','....kkkkkkkk....','................','................'],
+sushi:['................','................','................','....kkkkkkkk....','...kppppppppppk.','..kppPpppPppppk.','..kppppppppppk..','..kwwwwkkwwwwk..','..kwwwwkkwwwwk..','..kwwwwkkwwwwk..','...kkkkkkkkkk...','................','................','................','................','................'],
+crois:['................','................','................','.......kkkk.....','.....kkttttkk...','....kttOttOttk..','...ktOtttttOttk.','..kttttkkktttOk.','..ktOtk...ktttk.','..kttk.....kttk.','..kkk.......kkk.','................','................','................','................','................'],
+smoo:['.........kk.....','........kk......','.......kk.......','....kkkkkkkk....','...kwwwwwwwwk...','...kwaaaaaawk...','...kwaaaaaawk...','...kwaaaaaawk...','....kwaaaawk....','....kwaaaawk....','....kwaaaawk....','.....kwaawk.....','.....kwwwwk.....','.....kkkkkk.....','................','................'],
+burger:['................','................','.....kkkkkk.....','...kkttttttkk...','..kttttttttttk..','..kttttttttttk..','.kggggggggggggk.','.krrrrrrrrrrrrk.','.kBBBBBBBBBBBBk.','.kyyyyyyyyyyyyk.','..kttttttttttk..','..kttttttttttk..','...kkkkkkkkkk...','................','................','................'],
+shoe:['................','................','................','................','........kkkk....','.......kwwwwk...','......kwwGwwk...','....kkwwwGwwwk..','..kkwwwwwGwwwwk.','.kwwwwwwwwwwwwk.','.kwwwwwwwwwwwwk.','.kkkkkkkkkkkkkk.','.kSSSSSSSSSSSSk.','..kkkkkkkkkkkk..','................','................'],
+shard:['................','.......k........','......kl........','......klk.......','.....kllk.......','.....klWlk......','....kllllk......','....kllllk......','...klllWllk.....','...kllllllk.....','..kllllllllk....','..kllllllllk....','.kkkkkkkkkkkk...','................','................','................'],
+ball:['.....kkkkkk.....','...kksWsssskk...','..ksWsSsSsSsk...','.kssSsSsSsSssk..','.kWsSsSsSsSsWk..','kssSsSsSsSsSssk.','kWsSsSsSsSsSsWk.','kssSsSsSsSsSssk.','kWsSsSsSsSsSsWk.','kssSsSsSsSsSssk.','.kWsSsSsSsSsWk..','.kssSsSsSsSssk..','..ksSsSsSsSsk...','...kksssssskk...','.....kkkkkk.....','................'],
+tree:['.......kk.......','......kyyk......','......kyyk......','.......kk.......','......kGGk......','.....kGggGk.....','....kGgrggGk....','...kGggggyGk....','..kGgggggggGk...','.....kGggGk.....','....kGglggGk....','...kGgggggrGk...','..kGgyggggggGk..','.kGggggggglggGk.','....kGggggGk....','...kGgrggggGk...','..kGgggggyggGk..','.kGggglgggggGGk.','kGgggggggrggggGk','kkkkkkkkkkkkkkkk','......kBBk......','......kBBk......','......kBBk......','.....kkkkkk.....'],
+guy:['.....tttttt.....','....tttttttt....','....BttttttB....','....tttttttt....','....tkttttkt....','....tttttttt....','.....tttttt.....','......tttt......','...GGGwwwwGGG...','..GGGGwwwwGGGG..','.GGwGGwwwwGGwGG.','.GGwGGwwwwGGwGG.','.GGwGGGGGGGGwGG.','.GGwGGGGGGGGwGG.','.ttGGGGGGGGGGtt.','...GGGGGGGGGG...','...nnnnnnnnnn...','...nnnn..nnnn...','...nnnn..nnnn...','...nnnn..nnnn...','...nnnn..nnnn...','...nnnn..nnnn...','..kkkk....kkkk..','..kkkk....kkkk..']
+};
+const SPR={};
+for(const k in RAW){const rows=RAW[k],c=document.createElement('canvas');c.width=Math.max(...rows.map(r=>r.length));c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,j)=>{[...r].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}})});SPR[k]=c}
+const GOOD=['cuc','bread','kolb','shpr','carrot','her','vodka','rum'];
+const BAD=['sushi','crois','smoo','burger'];
+const NAME={cuc:'Огурец',bread:'Чёрный хлеб',kolb:'Колбаса',shpr:'Шпроты',carrot:'Морковь по-корейски',her:'Селёдка',vodka:'Беленькая',rum:'Рюмка',sushi:'Суши',crois:'Круассан',smoo:'Смузи',burger:'Бургер'};
+const LEGEND=['cuc','sushi','bread','kolb','crois','shpr','carrot','smoo','her','burger','vodka','rum'];
+const SPOTS=[[8,116],[50,116],[92,116],[134,116],[20,132],[62,132],[104,132],[146,132]];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const legend=()=>`<div class="leg">${LEGEND.map(k=>`<div><img src="${SPR[k].toDataURL()}" alt="">${NAME[k]}</div>`).join('')}</div>`;
+
+let stage='intro',T=0,last=0,tl=0,items=[],table=[],guy=null,fall=0,fdir=1,cracked=false,flying=[],tray=96,caught=0,spawnT=0,shake=0,msgT=0,pressed=false;
+let lives=LIVES,pts={r1:0,r2:0,r3:0},name='';
+let cards=[],up=[],lock=0,miss=0,goodLeft=R1_NEED;
+try{name=localStorage.getItem('rs_name')||''}catch(e){}
+
+/* ---------- drawing ---------- */
+const SNOW=Array.from({length:36},(_,i)=>({x:(i*53)%W,y:(i*97)%H,v:14+(i*7)%16,a:(i*31)%7,b:i%3===0?2:1}));
+const BULB=[PAL.r,PAL.y,'#5ec36a',PAL.l];
+function drawBg(){
+  cx.fillStyle='#0e2b22';cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(230,184,74,.07)';
+  for(let i=0;i<3;i++){const a=T*.4+i*2.1,x=96+Math.sin(a)*100;cx.beginPath();cx.moveTo(96,22);cx.lineTo(x-22,H);cx.lineTo(x+22,H);cx.closePath();cx.fill()}
+  cx.fillStyle='#071a14';cx.fillRect(0,200,W,56);
+  cx.fillStyle='#1b3d32';cx.fillRect(0,200,W,1);
+  cx.fillStyle=PAL.w;cx.fillRect(0,198,W,2);
+  cx.fillStyle=PAL.k;
+  for(let i=0;i<=12;i++){const x=i*16,y=4+Math.round(Math.sin(i/12*Math.PI)*7);cx.fillRect(x,y,16,1)}
+  for(let i=0;i<12;i++){const x=i*16+7,y=5+Math.round(Math.sin((i+.5)/12*Math.PI)*7);const on=(Math.floor(T*2)+i)%4!==0;cx.fillStyle=PAL.k;cx.fillRect(x,y,3,2);cx.fillStyle=on?BULB[i%4]:'#3a4a44';cx.fillRect(x,y+2,3,4)}
+  cx.fillStyle=PAL.s;cx.fillRect(96,0,1,4);
+  cx.drawImage(SPR.ball,80,3,D,D);
+  cx.drawImage(SPR.tree,162,208,28,42);
+  SNOW.forEach(s=>{const y=(s.y+T*s.v)%H,x=(s.x+Math.sin(T*.8+s.a)*6+W)%W;cx.fillStyle=s.b===2?PAL.W:'rgba(255,255,255,.75)';cx.fillRect(Math.round(x),Math.round(y),s.b,s.b)});
+}
+function paper(x,y,w,h){
+  cx.fillStyle='#d9ccae';cx.fillRect(x,y,w,h);
+  cx.fillStyle='#8f8470';
+  for(let yy=y+4;yy<y+h-2;yy+=3){cx.fillRect(x+5,yy,Math.min(34,w-10),1);if(w>80){cx.fillRect(x+44,yy,30,1)}if(w>130){cx.fillRect(x+80,yy,w-86,1)}}
+  cx.fillStyle='#4a3f30';cx.fillRect(x+5,y+2,30,4);
+}
+function drawTable(broken){
+  if(!broken){
+    cx.fillStyle=PAL.B;cx.fillRect(16,178,8,30);cx.fillRect(168,178,8,30);
+    cx.fillStyle=PAL.b;cx.fillRect(8,170,176,8);
+    paper(8,140,176,30);return;
+  }
+  cx.fillStyle=PAL.B;cx.fillRect(10,184,8,24);cx.fillRect(174,184,8,24);
+  cx.save();cx.translate(8,178);cx.rotate(.22);cx.fillStyle=PAL.b;cx.fillRect(0,0,88,8);paper(0,-30,88,30);cx.restore();
+  cx.save();cx.translate(184,178);cx.rotate(-.22);cx.fillStyle=PAL.b;cx.fillRect(-88,0,88,8);paper(-88,-30,88,30);cx.restore();
+  cx.fillStyle=PAL.l;cx.fillRect(54,196,4,2);cx.fillRect(128,194,3,2);cx.fillRect(94,198,2,2);
+}
+const dish=(k,x,y)=>cx.drawImage(SPR[k],Math.round(x),Math.round(y),D,D);
+function drawGuy(x,y,rot){
+  if(!rot){cx.drawImage(SPR.guy,Math.round(x),Math.round(y),32,48);return}
+  cx.save();cx.translate(Math.round(x)+16,y+48);cx.rotate(rot);cx.drawImage(SPR.guy,-16,-48,32,48);cx.restore();
+}
+function drawCards(){
+  cards.forEach(c=>{
+    if(c.gone)return;
+    if(c.up){cx.fillStyle=PAL.k;cx.fillRect(c.x,c.y,CS,CS);cx.fillStyle=PAL.w;cx.fillRect(c.x+1,c.y+1,CS-2,CS-2);dish(c.k,c.x+1,c.y+1);return}
+    cx.fillStyle=PAL.k;cx.fillRect(c.x,c.y,CS,CS);cx.fillStyle=PAL.R;cx.fillRect(c.x+1,c.y+1,CS-2,CS-2);
+    cx.fillStyle=PAL.y;cx.fillRect(c.x+3,c.y+3,CS-6,1);cx.fillRect(c.x+3,c.y+CS-4,CS-6,1);cx.fillRect(c.x+3,c.y+3,1,CS-6);cx.fillRect(c.x+CS-4,c.y+3,1,CS-6);
+    cx.fillStyle=PAL.w;cx.fillRect(c.x+16,c.y+11,2,12);cx.fillRect(c.x+11,c.y+16,12,2);cx.fillRect(c.x+13,c.y+13,2,2);cx.fillRect(c.x+19,c.y+13,2,2);cx.fillRect(c.x+13,c.y+19,2,2);cx.fillRect(c.x+19,c.y+19,2,2);
+  });
+}
+function drawMeter(th){
+  cx.fillStyle='#000';cx.fillRect(38,60,116,10);
+  cx.fillStyle=PAL.R;cx.fillRect(40,62,22,6);cx.fillRect(130,62,22,6);
+  cx.fillStyle='#5a4a30';cx.fillRect(62,62,68,6);
+  cx.fillStyle=PAL.w;cx.fillRect(95,61,2,8);
+  cx.fillStyle=PAL.y;cx.fillRect(Math.round(94+th*54),59,4,12);
+}
+function draw(){
+  cx.save();
+  if(shake>0){cx.translate(Math.round(rnd(-2,2)),Math.round(rnd(-2,2)))}
+  drawBg();
+  const broken=cracked||stage==='r3'||stage==='r3brief'||stage==='r3fail';
+  drawTable(broken);
+  if(stage==='r1'||stage==='r1fail')drawCards();
+  const r3scene=['r3','r3brief','r3fail'].includes(stage)||(cracked&&(stage==='win'||stage==='over'));
+  if(!cracked&&['intro','r1done','r2brief','r2','r2fell','r2fail','win','over','thanks'].includes(stage)){
+    GOOD.forEach((k,i)=>dish(k,SPOTS[i][0],SPOTS[i][1]));
+  }
+  if(stage==='r2fall'){
+    if(!cracked)GOOD.forEach((k,i)=>dish(k,SPOTS[i][0],SPOTS[i][1]));
+    flying.forEach(f=>dish(f.k,f.x,f.y));
+  }
+  if(stage==='intro'||stage==='r1done'||stage==='r2brief')drawGuy(56,92,0);
+  if(stage==='r2'){drawGuy(guy.x,guy.y,guy.th*.7);drawMeter(guy.th)}
+  if(stage==='r2fell'||stage==='r2fail'){const r=Math.min(1,fall/.6)*Math.PI/2*fdir;drawGuy(guy.x,guy.y,r)}
+  if(stage==='r2fall'){const r=Math.min(1,fall/.7)*Math.PI/2;drawGuy(guy.x,guy.y+(cracked?10:0),r)}
+  if(r3scene){
+    drawGuy(120,128,Math.PI/2);
+    items.forEach(it=>dish(it.k,it.x,it.y));
+    cx.fillStyle=PAL.s;cx.fillRect(Math.round(tray)-20,233,40,1);cx.fillStyle=PAL.w;cx.fillRect(Math.round(tray)-20,234,40,6);
+  }
+  cx.restore();
+}
+
+/* ---------- hud ---------- */
+function toast(t,sec){$('msg').textContent=t;msgT=sec||1.4}
+const total=()=>pts.r1+pts.r2+pts.r3;
+function hud(r,frac,low){$('rnd').textContent=r;$('sc').textContent='Очки '+total();const b=$('tb');b.style.width=Math.max(0,frac*100)+'%';b.className=low?'low':'';$('lv').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<lives?'':'off'}"></i>`).join('')}
+
+/* ---------- game logic ---------- */
+function update(dt){
+  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}
+  if(shake>0)shake-=dt;
+  if(stage==='r1'){
+    tl-=dt;
+    cards.forEach(c=>{if(c.timer>0){c.timer-=dt;if(c.timer<=0)c.up=false}});
+    if(lock>0){lock-=dt;if(lock<=0){if(up[0].k===up[1].k)up.forEach(c=>{c.gone=true});else up.forEach(c=>{c.up=false});up=[]}}
+    hud('Раунд 1 · '+(R1_NEED-goodLeft)+'/'+R1_NEED,tl/R1_TIME,tl<10);
+    if(goodLeft<=0&&lock<=0){pts.r1+=Math.round(tl)*10;stage='r1done';panel(P.r1done());hud('Раунд 1',1);save()}
+    else if(tl<=0){tl=0;stage='r1done';panel(P.r1over());hud('Раунд 1',1);save()}
+  }
+  if(stage==='r2'){
+    tl-=dt;const g=guy;g.wt-=dt;
+    if(g.wt<=0){g.wt=rnd(.5,1.2);const k=1+(R2_TIME-tl)/R2_TIME;g.wind=(Math.random()<.5?-1:1)*rnd(.25,.55)*k}
+    g.th+=g.wind*dt+g.th*.4*dt;
+    pts.r2=Math.round((R2_TIME-tl)*25);
+    hud('Раунд 2 · '+Math.ceil(tl)+' с',tl/R2_TIME,tl<3);
+    if(Math.abs(g.th)>=1){stage='r2fell';fall=0;fdir=g.th>0?1:-1;shake=.3}
+    else if(tl<=0){pts.r2=R2_TIME*25+200;stage='r2fall';fall=0;cracked=false;hud('Раунд 2',0)}
+  }
+  if(stage==='r2fell'){fall+=dt;if(fall>=1.1){stage='r2fail';loseLife('r2fail')}}
+  if(stage==='r2fall'){
+    fall+=dt;
+    if(fall>=.7&&!cracked){cracked=true;shake=.5;toast('ХРЯСЬ',1.2);flying=GOOD.map((k,i)=>({k,x:SPOTS[i][0],y:SPOTS[i][1],vx:rnd(-40,40),vy:rnd(-150,-100)}))}
+    flying.forEach(f=>{f.vy+=240*dt;f.y+=f.vy*dt;f.x+=f.vx*dt});
+    if(fall>=2.2){stage='r3brief';flying=[];items=[];panel(P.r3brief());save()}
+  }
+  if(stage==='r3'){
+    tl-=dt;spawnT-=dt;
+    if(spawnT<=0){spawnT=rnd(.38,.6);const bad=Math.random()<.35;items.push({k:bad?pick(['shoe','shard']):pick(GOOD),x:rnd(4,W-D-4),y:-D,vy:rnd(95,125)+(R3_TIME-tl)*3,bad})}
+    items.forEach(it=>{it.y+=it.vy*dt;const b=it.y+D;if(b>=228&&b<=250&&Math.abs(it.x+16-tray)<22){it.dead=true;if(it.bad){shake=.4;toast(it.k==='shoe'?'Кроссовок! −1 жизнь':'Осколок! −1 жизнь',1.4);loseLife('r3bad',true)}else{caught++;pts.r3+=100}}});
+    items=items.filter(it=>!it.dead&&it.y<H+8);
+    if(stage!=='r3')return;
+    hud('Раунд 3 · '+caught+'/'+R3_NEED,tl/R3_TIME,tl<8);
+    if(caught>=R3_NEED){pts.r3+=Math.round(tl)*10;items=[];finish(true)}
+    else if(tl<=0){stage='r3fail';loseLife('r3fail')}
+  }
+}
+function loseLife(reason,keep){
+  lives--;hud($('rnd').textContent,0);
+  if(lives<=0){finish(false);return}
+  if(keep)return;
+  panel(P[reason]());
+}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;try{update(dt)}catch(e){console.error(e)}try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+
+/* ---------- input ---------- */
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+const stg=document.querySelector('.stage');
+stg.addEventListener('pointerdown',e=>{
+  if(e.target!==cv)return;pressed=true;const[x,y]=pt(e);
+  if(stage==='r1'){
+    if(lock>0)return;
+    const c=cards.find(c=>!c.up&&!c.gone&&x>=c.x&&x<c.x+CS&&y>=c.y&&y<c.y+CS);
+    if(!c)return;
+    c.up=true;
+    if(c.k==='shoe'){tl-=3;shake=.25;toast('Кроссовок! −3 с',1.1);c.timer=.6;return}
+    up.push(c);
+    if(up.length===2){
+      lock=.65;
+      if(up[0].k===up[1].k){if(BAD.includes(c.k)){tl-=5;shake=.3;toast('Ловушка! −5 с',1.2)}else{pts.r1+=100;goodLeft--}}
+      else{miss++;pts.r1=Math.max(0,pts.r1-10)}
+    }
+  }
+  if(stage==='r2'){const side=x<guy.x+16?-1:1;guy.th-=side*.3}
+  if(stage==='r3')tray=Math.max(20,Math.min(W-20,x));
+});
+stg.addEventListener('pointermove',e=>{if(stage==='r3'&&(pressed||e.pointerType==='mouse')){const[x]=pt(e);tray=Math.max(20,Math.min(W-20,x))}});
+addEventListener('pointerup',()=>{pressed=false});
+addEventListener('keydown',e=>{
+  if(stage==='r3'){if(e.key==='ArrowLeft')tray=Math.max(20,tray-14);if(e.key==='ArrowRight')tray=Math.min(W-20,tray+14)}
+  if(stage==='r2'){if(e.key==='ArrowLeft')guy.th+=.28;if(e.key==='ArrowRight')guy.th-=.28}
+});
+
+/* ---------- leaderboard ---------- */
+const API='https://script.google.com/macros/s/AKfycbz7xaHUagxHwC_5OJC3lcXd-cwoRbxVKuSBAcPM7q4y87kJDJVk4pCKem5Jjp0FRtBc/exec';
+let db=true,uid=null,scores=[],mine=null;
+try{uid=localStorage.getItem('rs_uid')}catch(e){}
+if(!uid){uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem('rs_uid',uid)}catch(e){}}
+function gotScores(list){try{scores=Array.isArray(list)?list.filter(x=>x&&typeof x==='object'):[];mine=scores.find(x=>x.id===uid)||mine;refreshLb()}catch(e){}}
+function pull(){fetch(API+'?api=scores',{cache:'no-store'}).then(r=>r.json()).then(gotScores).catch(()=>{})}
+const sorted=f=>scores.filter(s=>s&&s.best&&typeof s.best==='object'&&(Number(s.best[f])||0)>0).sort((a,b)=>(Number(b.best[f])||0)-(Number(a.best[f])||0));
+function lb(f,n){
+  const rows=sorted(f).slice(0,n);
+  if(!rows.length)return `<ol class="lb"><li class="empty">${db?'Пока никто не играл. Будь первым.':'Рейтинг пока недоступен, попробуй обновить страницу.'}</li></ol>`;
+  const sc=f==='score';
+  return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&i<TOP?'top':''} ${sc&&i===TOP-1&&rows.length>TOP?'cut':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&i<TOP?'<i class="tag">в чат</i>':''}<b>${s.best[f]}</b></li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола.</li>':''}</ol>`;
+}
+function place(){const a=sorted('score');const i=a.findIndex(s=>s.id===uid);return i<0?null:[i+1,a.length]}
+function save(){
+  try{
+    if(!uid)return;
+    const run={score:total(),r1:pts.r1,r2:pts.r2,r3:pts.r3,lives,at:Date.now()};
+    const best=(mine?.best&&(mine.best.score||0)>run.score)?mine.best:run;
+    const rec={name,best,last:run,at:Date.now()};
+    mine={id:uid,...rec};
+    fetch(API,{method:'POST',body:JSON.stringify({id:uid,...rec})}).then(r=>r.json()).then(gotScores).catch(()=>{});
+  }catch(e){}
+}
+function finish(won){
+  pts.r3+=0;const bonus=lives*300;pts.r3+=bonus;
+  stage=won?'win':'over';items=[];hud('Финал',1);
+  panel(won?P.win(bonus):P.over());save();
+}
+pull();setInterval(pull,12000);
+function refreshLb(){document.querySelectorAll('[data-lb]').forEach(el=>{el.outerHTML=`<div data-lb="${el.dataset.lb}">${lb(el.dataset.lb,el.dataset.lb==='score'?10:3)}</div>`})}
+
+/* ---------- panels ---------- */
+const lbBox=(f,title)=>`<p class="px lt">${title}</p><div data-lb="${f}">${lb(f,f==='score'?10:3)}</div>`;
+const P={
+  intro:()=>`<h2>Рейтинг</h2>${lbBox('score','Лучшие игроки · топ-5 попадает в чат')}<label for="nm">Твоё имя или ник</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Как записать в рейтинг" value="${esc(name)}"><button data-act="brief1">Играть</button>`,
+  brief1:()=>`<h2>Раунд 1 · Найди пару</h2><p>На столе 25 карт рубашкой вверх. Найди ${R1_NEED} пар блюд русского стола за ${R1_TIME} секунд. Среди карт 4 пары не нашего: открыл такую пару — минус 5 секунд. Кроссовок — минус 3. Пара: +100, промах: −10. Не успел — всё равно идёшь дальше с набранными очками.</p><p class="px lt">Справка</p>${legend()}<button data-act="go1">Начать</button>`,
+  r1over:()=>`<h2>Время вышло · +${pts.r1}</h2><p>Найдено пар: ${R1_NEED-goodLeft} из ${R1_NEED}, промахов: ${miss}. Очки засчитаны, жизни целы. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button>`,
+  r1done:()=>`<h2>Все пары найдены · +${pts.r1}</h2><p>Промахов: ${miss}. Всего очков: ${total()}.</p>${lbBox('r1','Как прошли раунд другие')}<button data-act="brief2">Раунд 2</button><button class="ghost" data-act="go1">Переиграть</button>`,
+  brief2:()=>`<h2>Раунд 2 · Держи коллегу</h2><p>Коллега в олимпийке перебрал и залез на стол. Его шатает: нажимай с той стороны, куда он заваливается, чтобы выровнять. Продержись ${R2_TIME} секунд. Упадёт раньше — минус жизнь.</p><button data-act="go2">Держать</button>`,
+  r2fail:()=>`<h2>Он упал · −1 жизнь</h2><p>Слишком рано. Осталось жизней: ${lives}.</p><button data-act="go2">Ещё раз</button>`,
+  r3brief:()=>`<h2>Раунд 2 · +${pts.r2}</h2><p>Продержался, но он всё равно упал. Стол сломан, блюда в воздухе. Всего очков: ${total()}.</p>${lbBox('r2','Как прошли раунд другие')}<h2>Раунд 3 · Спасай закуски</h2><p>Води тарелкой пальцем и лови блюда. Нужно ${R3_NEED} за ${R3_TIME} секунд. Поймал кроссовок или осколок — минус жизнь.</p><button data-act="go3">Ловить</button><button class="ghost" data-act="go2">Переиграть 2-й</button>`,
+  r3fail:()=>`<h2>Закуски на полу · −1 жизнь</h2><p>Не успел. Осталось жизней: ${lives}.</p><button data-act="go3">Ещё раз</button>`,
+  win:b=>`<h2>Стол спасён · ${total()} очков</h2><p>Раунд 3: +${pts.r3-b}, за оставшиеся жизни: +${b}. ${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button>`,
+  over:()=>`<h2>Жизни кончились · ${total()} очков</h2><p>${placeText()}</p>${lbBox('score','Общий рейтинг · топ-5 попадает в чат')}<button data-act="thanks">Дальше</button>`,
+  thanks:()=>`<h2>Спасибо за игру</h2><p>Можно сыграть заново и набрать больше очков: в рейтинге остаётся лучший результат.</p><p class="px lt">Русский стол 2026 №5</p><p>25 декабря, 20:00.<br>Офис на Цветном.</p><button data-act="teaser">Окей</button>`
+};
+function placeText(){const p=place();if(!p)return db?'':'Результат не попал в рейтинг: нет связи с сервером.';return `Твоё место: ${p[0]} из ${p[1]}.`+(p[0]<=TOP?' Ты в пятёрке — ждём в чате.':' До пятёрки можно дотянуться: лучший результат сохраняется.')}
+const HINT={r1:'Переворачивай по две карты и ищи пары.',r2:'Нажимай с той стороны, куда он падает. На компьютере — стрелки.',r3:'Веди пальцем по экрану, чтобы двигать тарелку. На компьютере — мышью или стрелками.'};
+function panel(html){$('pan').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0}
+function hide(){$('ov').hidden=true}
+function startR1(){
+  stage='r1';tl=R1_TIME;items=[];table=[];pts.r1=0;miss=0;goodLeft=R1_NEED;up=[];lock=0;cracked=false;flying=[];
+  const deck=[...GOOD,...GOOD,...BAD,...BAD,'shoe'];
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  cards=deck.map((k,i)=>({k,x:CX0+(i%5)*CPX,y:CY0+Math.floor(i/5)*CPY,up:false,gone:false,timer:0}));
+  hide();$('hint').textContent=HINT.r1;hud('Раунд 1',1);
+}
+function startR2(){stage='r2';tl=R2_TIME;pts.r2=0;cracked=false;flying=[];items=[];guy={x:56,y:92,th:0,wind:0,wt:.8};hide();$('hint').textContent=HINT.r2;hud('Раунд 2',1)}
+function startR3(){stage='r3';tl=R3_TIME;items=[];caught=0;pts.r3=0;spawnT=.3;tray=96;hide();$('hint').textContent=HINT.r3;hud('Раунд 3',1)}
+function reset(){lives=LIVES;pts={r1:0,r2:0,r3:0};cracked=false;items=[];flying=[];table=[]}
+$('pan').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+  if(act==='brief1'){const v=($('nm')?.value||'').trim();if(!v){toast('Напиши имя',1.5);$('nm')?.focus();return}name=v;try{localStorage.setItem('rs_name',name)}catch(x){}reset();stage='brief1';panel(P.brief1())}
+  if(act==='again'){reset();stage='intro';panel(P.intro())}
+  if(act==='thanks'){stage='thanks';panel(P.thanks())}
+  if(act==='teaser'){stage='teaser';hide();$('black').hidden=false}
+  if(act==='go1')startR1();
+  if(act==='brief2'){stage='r2brief';panel(P.brief2())}
+  if(act==='go2')startR2();
+  if(act==='go3')startR3();
+});
+
+$('black').addEventListener('click',()=>{$('black').hidden=true;reset();stage='intro';panel(P.intro());hud('Раунд —',1)});
+
+/* ---------- boot ---------- */
+const boot=()=>{
+  stage='intro';panel(P.intro());hud('Раунд —',1);
+  requestAnimationFrame(loop);
+};
+let booted=false;const bootOnce=()=>{if(booted)return;booted=true;boot()};
+setTimeout(bootOnce,50);
+}
+</script>
+</body>
+</html>
