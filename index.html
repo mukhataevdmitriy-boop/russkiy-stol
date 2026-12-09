@@ -59,6 +59,8 @@ canvas#g{display:block;width:100%;height:100%;image-rendering:pixelated;image-re
 .lb li.top em{color:var(--gold);opacity:1}
 .lb li .tag{font-family:"Press Start 2P",monospace;font-size:7px;color:var(--k);background:var(--gold);padding:3px 4px;align-self:center;white-space:nowrap}
 .lb li.cut{border-bottom:2px solid var(--gold)}
+.lb li.in{opacity:.7}
+.lb li .tag.in{background:transparent;color:var(--ink);border:1px solid rgba(244,234,216,.5)}
 .lb .note{font-size:12px;opacity:.6;padding:4px 0 0}
 .lb li.me{background:rgba(230,184,74,.12);outline:2px solid var(--gold);outline-offset:-2px;padding-inline:4px}
 .lb li.empty{opacity:.6;border:0}
@@ -315,11 +317,14 @@ if(!uid){uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function gotScores(list){try{scores=Array.isArray(list)?list.filter(x=>x&&typeof x==='object'):[];mine=scores.find(x=>x.id===uid)||mine;refreshLb()}catch(e){}}
 function pull(){fetch(API+'?api=scores',{cache:'no-store'}).then(r=>r.json()).then(gotScores).catch(()=>{})}
 const sorted=f=>scores.filter(s=>s&&s.best&&typeof s.best==='object'&&(Number(s.best[f])||0)>0).sort((a,b)=>(Number(b.best[f])||0)-(Number(a.best[f])||0));
+const inChat=s=>!!(s&&s.inChat);
+function chatSet(a){const ids=[];for(const s of a){if(inChat(s))continue;if(ids.length<TOP)ids.push(s.id);else break}return ids}
 function lb(f,n){
   const rows=sorted(f).slice(0,n);
   if(!rows.length)return `<ol class="lb"><li class="empty">${db?'Пока никто не играл. Будь первым.':'Рейтинг пока недоступен, попробуй обновить страницу.'}</li></ol>`;
   const sc=f==='score';
-  return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&i<TOP?'top':''} ${sc&&i===TOP-1&&rows.length>TOP?'cut':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&i<TOP?'<i class="tag">в чат</i>':''}<b>${s.best[f]}</b></li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола.</li>':''}</ol>`;
+  const cs=sc?chatSet(sorted(f)):[];const lastCs=cs[cs.length-1];
+  return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&cs.includes(s.id)?'top':''} ${sc&&s.id===lastCs&&rows.length>i+1?'cut':''} ${sc&&inChat(s)?'in':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&inChat(s)?'<i class="tag in">уже в столе</i>':(sc&&cs.includes(s.id)?'<i class="tag">в чат</i>':'')}<b>${s.best[f]}</b></li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола. Кто уже в столе, играет вне конкурса.</li>':''}</ol>`;
 }
 function place(){const a=sorted('score');const i=a.findIndex(s=>s.id===uid);return i<0?null:[i+1,a.length]}
 function save(){
@@ -361,11 +366,13 @@ function replayText(){
   const a=sorted('score');const i=a.findIndex(s=>s.id===uid);
   if(!won_)return 'Коллега всё ещё на столе. Отомстить?';
   if(!a.length||i<0)return 'Выбить место в чате';
+  if(inChat(a[i]))return i===0?'Ты и так в столе. Но первое место держи':'Ты уже в столе. А рекорд стола побьёшь?';
+  const cs=chatSet(a);
   if(i===0)return 'Ты в чате. Докажи, что не случайно';
-  if(i<TOP){const nx=a[TOP];const gap=nx?(a[i].best.score||0)-(nx.best.score||0):0;return nx?`Тебя подпирают: запас ${gap} очков. Закрепить?`:'Ты в пятёрке. Закрепить?'}
-  const need=(a[TOP-1].best.score||0)-(a[i].best.score||0)+10;return `До чата ${need} очков. Добрать?`
+  if(cs.includes(uid)){const nx=a.find((s,j)=>j>i&&!inChat(s)&&!cs.includes(s.id));const gap=nx?(a[i].best.score||0)-(nx.best.score||0):0;return nx?`Тебя подпирают: запас ${gap} очков. Закрепить?`:'Ты в пятёрке. Закрепить?'}
+  const fifth=a.find(s=>s.id===cs[cs.length-1]);const need=fifth?(fifth.best.score||0)-(a[i].best.score||0)+10:10;return `До чата ${need} очков. Добрать?`
 }
-function placeText(){const p=place();if(!p)return db?'':'Результат не попал в рейтинг: нет связи с сервером.';return `Твоё место: ${p[0]} из ${p[1]}.`+(p[0]<=TOP?' Ты в пятёрке — ждём в чате.':' До пятёрки можно дотянуться: лучший результат сохраняется.')}
+function placeText(){const p=place();if(!p)return db?'':'Результат не попал в рейтинг: нет связи с сервером.';const a=sorted('score');const me=a.find(s=>s.id===uid);const cs=chatSet(a);return `Твоё место: ${p[0]} из ${p[1]}.`+(inChat(me)?' Ты уже в столе, играешь вне конкурса.':(cs.includes(uid)?' Ты в пятёрке — ждём в чате.':' До пятёрки можно дотянуться: лучший результат сохраняется.'))}
 const HINT={r1:'Переворачивай по две карты и ищи пары.',r2:'Нажимай с той стороны, куда он падает. На компьютере — стрелки.',r3:'Веди пальцем по экрану, чтобы двигать тарелку. На компьютере — мышью или стрелками.'};
 function panel(html){$('pan').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0}
 function hide(){$('ov').hidden=true}
