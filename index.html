@@ -328,6 +328,14 @@ function lb(f,n){
   return `<ol class="lb">${rows.map((s,i)=>`<li class="${sc&&cs.includes(s.id)?'top':''} ${sc&&s.id===lastCs&&rows.length>i+1?'cut':''} ${sc&&inChat(s)?'in':''} ${s.id===uid?'me':''}"><em>${i+1}.</em><span>${esc(s.name||'без имени')}</span>${sc&&inChat(s)?'<i class="tag in">уже в столе</i>':(sc&&cs.includes(s.id)?'<i class="tag">в чат</i>':'')}<b>${s.best[f]}</b>${sc?'':`<u>Σ ${s.best.score||0}</u>`}</li>`).join('')}${sc?'<li class="note">Золотые строки — пятёрка, которую добавим в чат стола. Кто уже в столе, играет вне конкурса.</li>':''}</ol>`;
 }
 function place(){const a=sorted('score');const i=a.findIndex(s=>s.id===uid);return i<0?null:[i+1,a.length]}
+const TRACK=true;function track(o){fetch(API,{method:'POST',body:JSON.stringify({t:'visit',id:uid,...o})}).catch(()=>{})}
+function visit(){
+  if(!TRACK)return;
+  try{
+    const n=navigator,o={name:name||'',ua:n.userAgent,scr:screen.width+'x'+screen.height+'@'+(devicePixelRatio||1),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:n.language,ref:document.referrer,hw:n.hardwareConcurrency||0,touch:n.maxTouchPoints||0,mem:n.deviceMemory||0};
+    fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(j=>{o.ip=j.ip}).catch(()=>{}).then(()=>track(o));
+  }catch(e){}
+}
 function save(){
   try{
     if(!uid)return;
@@ -410,7 +418,7 @@ const boot=()=>{
   stage='intro';panel(P.intro());hud('Раунд —',1);
   requestAnimationFrame(loop);
 };
-let booted=false;const bootOnce=()=>{if(booted)return;booted=true;boot()};
+let booted=false;const bootOnce=()=>{if(booted)return;booted=true;boot();visit()};
 setTimeout(bootOnce,50);
 }
 </script>
